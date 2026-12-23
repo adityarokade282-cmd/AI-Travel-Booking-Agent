@@ -1,0 +1,365 @@
+{
+  "name": "AI Travel Booking Agent",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "2accdc26-2614-44b4-8118-4df9dfb136fa",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4b0ba086-e4a3-4fd2-b32a-3be78fdd5ae7",
+              "name": "customer_name",
+              "value": "Aditya",
+              "type": "string"
+            },
+            {
+              "id": "7a0730ba-35dc-4ec3-a66a-7b4a5a0742e8",
+              "name": "customer_email",
+              "value": "YOUR_EMAIL@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "204734f4-6955-4b6e-af16-c90cb157d8f7",
+              "name": "destination",
+              "value": "Goa",
+              "type": "string"
+            },
+            {
+              "id": "375d81b4-84e5-43a0-a08d-90ba84a7314f",
+              "name": "origin",
+              "value": "Nagpur",
+              "type": "string"
+            },
+            {
+              "id": "b40369cd-9b36-42a9-a5f2-71efb2af785b",
+              "name": "travel_dates",
+              "value": "2027-01-15 to 2027-01-18",
+              "type": "string"
+            },
+            {
+              "id": "58c46804-0c0b-42ae-9413-04f8059d95c2",
+              "name": "travelers",
+              "value": 2,
+              "type": "number"
+            },
+            {
+              "id": "89b6b80b-fe25-4488-8b25-4f96d5f14d86",
+              "name": "budget_inr",
+              "value": 25000,
+              "type": "number"
+            },
+            {
+              "id": "f9fa25a6-3af5-4434-9987-4bbe7735c438",
+              "name": "preferences",
+              "value": "Budget-friendly hotels, beaches, local food, sightseeing",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "621cdf19-9163-4169-9bf4-9a3e7c3ff69f",
+      "name": "Travel Request Details",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-goog-api-key",
+              "value": ""
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { contents: [{ parts: [{ text: 'You are an AI travel planning assistant. Create a practical travel plan and booking checklist using the details below. Do not claim that flights, hotels, or tickets have actually been booked. Clearly label estimated costs and advise the user to verify live prices and availability. Return a concise, well-formatted plan with destination, route, day-wise itinerary, accommodation suggestions (categories, not fake confirmed properties), transport guidance, estimated budget breakdown in INR, and booking checklist. Customer: ' + $json.customer_name + '; Origin: ' + $json.origin + '; Destination: ' + $json.destination + '; Dates: ' + $json.travel_dates + '; Travelers: ' + $json.travelers + '; Budget INR: ' + $json.budget_inr + '; Preferences: ' + $json.preferences }] }] } }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "e8e3f0f1-6323-4ad6-b844-1da8e460ea9f",
+      "name": "Google Gemini AI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 10000
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $json;\nconst plan = response.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\\n') || 'No travel plan was returned. Check your Gemini API key and model access.';\nconst request = $('Travel Request Details').first().json;\nreturn [{ json: { ...request, travel_plan: plan, generated_at: new Date().toISOString(), status: 'Plan generated - booking not confirmed' } }];"
+      },
+      "id": "ea8b5437-59a8-4c14-9ecd-e2c4ab147913",
+      "name": "Format Travel Plan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1aChMU5qOSTDFMRumt0OxsZElCNyiFVggK-RzRuAyl-o",
+          "mode": "list",
+          "cachedResultName": "aditya rokade ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aChMU5qOSTDFMRumt0OxsZElCNyiFVggK-RzRuAyl-o/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1901954706,
+          "mode": "list",
+          "cachedResultName": "Sheet11",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aChMU5qOSTDFMRumt0OxsZElCNyiFVggK-RzRuAyl-o/edit#gid=1901954706"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "customer_name": "={{ $json.customer_name }}",
+            "customer_email": "={{ $json.customer_email }}",
+            "origin": "={{ $json.origin }}",
+            "destination": "={{ $json.destination }}",
+            "travel_dates": "={{ $json.travel_dates }}",
+            "travelers": "={{ $json.travelers }}",
+            "budget_inr": "={{ $json.budget_inr }}",
+            "travel_plan": "={{ $json.travel_plan }}",
+            "generated_at": "={{ $json.generated_at }}",
+            "status": "={{ $json.status }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "customer_email",
+              "displayName": "customer_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "origin",
+              "displayName": "origin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "destination",
+              "displayName": "destination",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "travel_dates",
+              "displayName": "travel_dates",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "travelers",
+              "displayName": "travelers",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "budget_inr",
+              "displayName": "budget_inr",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "travel_plan",
+              "displayName": "travel_plan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "generated_at",
+              "displayName": "generated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "9dc020ca-2b14-4ea8-997a-104f447dc6c0",
+      "name": "Google Sheets - Save Travel Request",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        896,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "h3VMSJPDkBltzff2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "adityarokade2004@gmail.com",
+        "subject": "=Your AI Travel Plan - {{ $('Format Travel Plan').first().json.destination }}",
+        "emailType": "text",
+        "message": "={{ 'Hello ' + $('Format Travel Plan').first().json.customer_name + ',\\n\\nHere is your AI-generated travel plan. Please note that this is a suggested itinerary only; no flight, hotel, or ticket has been booked. Verify live prices and availability before making payment.\\n\\n' + $('Format Travel Plan').first().json.travel_plan + '\\n\\nStatus: ' + $('Format Travel Plan').first().json.status + '\\n\\nRegards,\\nAI Travel Booking Agent' }}",
+        "options": {}
+      },
+      "id": "ea9ab030-e68b-4752-95a4-dee7fb2d12c0",
+      "name": "Gmail - Send Travel Plan",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1120,
+        0
+      ],
+      "webhookId": "20536f99-d11c-496f-bf55-3df93d810337",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "WEO7xnBf5SZ6NsP2",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Travel Request Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Travel Request Details": {
+      "main": [
+        [
+          {
+            "node": "Google Gemini AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini AI": {
+      "main": [
+        [
+          {
+            "node": "Format Travel Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Travel Plan": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets - Save Travel Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets - Save Travel Request": {
+      "main": [
+        [
+          {
+            "node": "Gmail - Send Travel Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "bbdb6a9d-29a4-4510-ae49-d678aed1422f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4894509123381504cfa6bb2028bcdde77c64aab6beb19aca5728ca6e916582c9"
+  },
+  "nodeGroups": [],
+  "id": "IGzJYXLcEvLcPvW5",
+  "tags": []
+}
